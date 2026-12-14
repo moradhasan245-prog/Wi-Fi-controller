@@ -9,511 +9,394 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-
     body {
       min-height: 100vh;
-      background: linear-gradient(135deg, #ff2e55 0%, #ff7a18 48%, #7b2cbf 100%);
-      background-size: 200% 200%;
-      animation: bgShift 9s ease infinite;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 18px;
-      color: #1f2430;
+      background: linear-gradient(135deg, #ff512f 0%, #dd2476 55%, #ff7e5f 100%);
     }
-
-    @keyframes bgShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
     .card {
       width: 100%;
-      max-width: 430px;
-      background: #fffaf7;
-      border-radius: 22px;
+      max-width: 400px;
+      background: #fffdf9;
+      border-radius: 20px;
       padding: 24px 20px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
-      animation: cardPop 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
       position: relative;
       overflow: hidden;
     }
-
     .card::before {
       content: "";
       position: absolute;
       top: 0;
       left: 0;
       right: 0;
-      height: 6px;
-      background: linear-gradient(90deg, #ff1e56, #ffac41, #6a11cb, #2575fc);
+      height: 5px;
+      background: linear-gradient(90deg, #d32f2f, #ff5722, #9c27b0);
     }
-
-    @keyframes cardPop {
-      from {
-        opacity: 0;
-        transform: translateY(22px) scale(0.97);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    .header {
-      text-align: center;
-      margin-bottom: 20px;
-    }
-
-    .wifi-badge {
-      width: 62px;
-      height: 62px;
-      margin: 0 auto 12px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, #ff1e56, #ff6b00);
+    .icon-box {
+      width: 58px;
+      height: 58px;
+      margin: 6px auto 12px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ff5722, #d32f2f);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 10px 22px rgba(255, 30, 86, 0.35);
-      animation: pulseGlow 2.2s ease-in-out infinite;
+      color: #fff;
+      font-size: 26px;
+      font-weight: bold;
     }
-
-    @keyframes pulseGlow {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.06); }
-    }
-
-    .wifi-badge svg {
-      width: 32px;
-      height: 32px;
-      fill: #ffffff;
-    }
-
-    .title {
-      font-size: 21px;
-      font-weight: 800;
-      background: linear-gradient(90deg, #d90429, #7209b7);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    h1 {
+      text-align: center;
+      font-size: 22px;
+      color: #8e1b5c;
       margin-bottom: 4px;
     }
-
     .subtitle {
+      text-align: center;
       font-size: 13px;
-      color: #5a6070;
+      color: #666;
+      margin-bottom: 18px;
     }
-
     .form-group {
-      margin-bottom: 15px;
+      margin-bottom: 14px;
     }
-
     label {
       display: block;
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 7px;
-      color: #262b38;
-    }
-
-    .req-star {
-      color: #e60039;
-    }
-
-    .opt-tag {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
-      color: #6c757d;
+      color: #333;
+      margin-bottom: 6px;
     }
-
-    input[type="text"] {
+    input {
       width: 100%;
-      padding: 13px 15px;
-      border-radius: 14px;
-      border: 2px solid #e4dce6;
-      background: #ffffff;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #e6dcd9;
+      background: #fff;
       font-size: 15px;
-      color: #1a1d24;
+      color: #1e1e1e;
       outline: none;
-      transition: all 0.25s ease;
     }
-
-    input[type="text"]:focus {
-      border-color: #ff1e56;
-      box-shadow: 0 0 0 4px rgba(255, 30, 86, 0.14);
+    input:focus {
+      border-color: #d32f2f;
     }
-
-    .btn-primary {
+    .btn {
       width: 100%;
-      padding: 14px;
+      padding: 13px 16px;
       border: none;
-      border-radius: 15px;
-      background: linear-gradient(135deg, #ff1e56 0%, #ff5e00 100%);
-      color: #ffffff;
-      font-size: 16px;
+      border-radius: 12px;
+      font-size: 15px;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 10px 20px rgba(255, 30, 86, 0.3);
-      transition: transform 0.18s ease, box-shadow 0.25s ease, opacity 0.2s ease;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
-
-    .btn-primary:hover {
-      box-shadow: 0 14px 26px rgba(255, 30, 86, 0.4);
+    .btn:active {
+      transform: scale(0.98);
     }
-
-    .btn-primary:active {
-      transform: scale(0.97);
+    .btn-primary {
+      background: linear-gradient(90deg, #e53935, #ff5722);
+      color: #fff;
+      margin-top: 4px;
     }
-
-    .btn-primary:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
+    .btn-secondary {
+      background: #f4ecea;
+      color: #333;
+      margin-top: 10px;
     }
-
-    .status-box {
+    .btn-copy {
+      background: #2e7d32;
+      color: #fff;
+      margin-top: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+    }
+    .hidden {
       display: none;
+    }
+    .waiting-box {
       text-align: center;
-      padding: 18px 12px;
-      animation: fadeSlide 0.35s ease;
+      padding: 10px 0;
     }
-
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
     .spinner {
-      width: 48px;
-      height: 48px;
-      margin: 0 auto 14px;
+      width: 44px;
+      height: 44px;
+      margin: 12px auto 16px;
+      border: 4px solid #f3e5f5;
+      border-top: 4px solid #d32f2f;
       border-radius: 50%;
-      border: 5px solid rgba(255, 30, 86, 0.18);
-      border-top-color: #ff1e56;
-      border-right-color: #7209b7;
       animation: spin 0.9s linear infinite;
     }
-
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
-
     .waiting-title {
       font-size: 18px;
-      font-weight: 800;
-      color: #2b2d42;
+      font-weight: 700;
+      color: #222;
       margin-bottom: 6px;
     }
-
     .waiting-desc {
       font-size: 13.5px;
-      color: #5c6375;
+      color: #555;
       line-height: 1.5;
-      margin-bottom: 16px;
-    }
-
-    .info-box {
-      display: none;
-      margin-top: 8px;
-      animation: fadeSlide 0.4s ease;
-    }
-
-    .approved-banner {
-      background: linear-gradient(135deg, #00b09b, #96c93d);
-      color: #ffffff;
-      padding: 11px 14px;
-      border-radius: 14px;
-      font-weight: 700;
-      font-size: 14px;
-      text-align: center;
-      margin-bottom: 14px;
-      box-shadow: 0 8px 18px rgba(0, 176, 155, 0.25);
-    }
-
-    .cred-card {
-      background: #ffffff;
-      border: 1.5px solid #ece4f0;
-      border-radius: 16px;
-      padding: 13px 14px;
       margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      box-shadow: 0 6px 14px rgba(31, 36, 48, 0.05);
     }
-
+    .cred-box {
+      background: #f1f8e9;
+      border: 1.5px solid #81c784;
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 10px;
+    }
+    .cred-row {
+      margin-bottom: 12px;
+    }
+    .cred-row:last-child {
+      margin-bottom: 0;
+    }
     .cred-label {
-      font-size: 11.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: #7a8194;
-      margin-bottom: 3px;
-    }
-
-    .cred-value {
-      font-size: 16px;
-      font-weight: 800;
-      color: #191d28;
-      word-break: break-all;
-    }
-
-    .btn-copy {
-      border: none;
-      border-radius: 11px;
-      padding: 9px 13px;
-      font-size: 13px;
-      font-weight: 700;
-      color: #ffffff;
-      background: linear-gradient(135deg, #5f2eea, #ff1e56);
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: transform 0.15s ease, opacity 0.2s ease;
-    }
-
-    .btn-copy:active {
-      transform: scale(0.95);
-    }
-
-    .btn-copy.copied {
-      background: linear-gradient(135deg, #00a86b, #00c853);
-    }
-
-    .guide-note {
-      font-size: 12.5px;
-      color: #4f5666;
-      background: #fff0f3;
-      border-left: 4px solid #ff1e56;
-      padding: 10px 12px;
-      border-radius: 10px;
-      line-height: 1.5;
-      margin-top: 6px;
-    }
-
-    .btn-secondary {
-      width: 100%;
-      margin-top: 12px;
-      padding: 11px;
-      border: 1.5px solid #d8dee9;
-      border-radius: 13px;
-      background: #ffffff;
-      color: #333a4a;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 22px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: #181b22;
-      color: #ffffff;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 13px;
+      font-size: 12px;
+      color: #4e6e50;
       font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.28s ease;
-      z-index: 999;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
     }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
+    .cred-value {
+      font-size: 18px;
+      font-weight: 800;
+      color: #1b5e20;
+      word-break: break-all;
+      margin-top: 2px;
+    }
+    .error-text {
+      color: #c62828;
+      font-size: 13px;
+      text-align: center;
+      margin-top: 10px;
+      font-weight: 600;
+    }
+    .rejected-box {
+      background: #ffebee;
+      border: 1.5px solid #ef9a9a;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      color: #b71c1c;
+      margin-top: 10px;
     }
   </style>
 </head>
 <body>
   <div class="card">
-    <div class="header">
-      <div class="wifi-badge">
-        <svg viewBox="0 0 24 24">
-          <path d="M12 18c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm-4.9-2.3l1.4 1.4C9.4 16.4 10.7 16 12 16s2.6.4 3.5 1.1l1.4-1.4C15.6 14.6 13.9 14 12 14s-3.6.6-4.9 1.7zm-2.8-2.8l1.4 1.4C7.4 12.9 9.6 12 12 12s4.6.9 6.3 2.3l1.4-1.4C17.6 11.1 14.9 10 12 10s-5.6 1.1-7.7 2.9zm-2.8-2.8l1.4 1.4C5.4 9.7 8.6 8.5 12 8.5s6.6 1.2 8.9 3.2l1.4-1.4C19.6 7.8 15.9 6.5 12 6.5S4.4 7.8 1.5 10.1z"/>
-        </svg>
-      </div>
-      <div class="title">Wi-Fi Access Request</div>
-      <div class="subtitle">অনুমোদনের জন্য আপনার তথ্য পাঠান</div>
-    </div>
+    <div class="icon-box">📶</div>
+    <h1>Wi-Fi Access Request</h1>
+    <p class="subtitle">অনুমোদনের জন্য আপনার তথ্য পাঠান</p>
 
-    <!-- Request Form -->
-    <form id="requestForm">
+    <!-- রিকোয়েস্ট ফর্ম -->
+    <div id="formSection">
       <div class="form-group">
-        <label for="userName">আপনার নাম <span class="req-star">*</span></label>
-        <input type="text" id="userName" placeholder="নাম লিখুন (বাধ্যতামূলক)" required />
+        <label for="userName">আপনার নাম *</label>
+        <input type="text" id="userName" placeholder="যেমন: Morad Hasan" autocomplete="name" />
       </div>
-
       <div class="form-group">
-        <label for="userAddress">ঠিকানা <span class="opt-tag">(ঐচ্ছিক)</span></label>
-        <input type="text" id="userAddress" placeholder="ঠিকানা লিখুন (না দিলেও চলবে)" />
+        <label for="userAddress">ঠিকানা (ঐচ্ছিক)</label>
+        <input type="text" id="userAddress" placeholder="যেমন: Gazipur" autocomplete="street-address" />
       </div>
-
-      <button type="submit" class="btn-primary" id="submitBtn">রিকোয়েস্ট পাঠান</button>
-    </form>
-
-    <!-- Waiting Screen -->
-    <div class="status-box" id="waitingBox">
-      <div class="spinner"></div>
-      <div class="waiting-title">অনুমোদনের অপেক্ষায়...</div>
-      <div class="waiting-desc">
-        আপনার রিকোয়েস্ট পাঠানো হয়েছে। অ্যাডমিন অনুমোদন করলে এখানেই Wi-Fi নাম ও পাসওয়ার্ড চলে আসবে।
-      </div>
-      <button type="button" class="btn-secondary" id="cancelWaitBtn">নতুন করে চেষ্টা করুন</button>
+      <button type="button" id="submitBtn" class="btn btn-primary">রিকোয়েস্ট পাঠান</button>
+      <div id="formError" class="error-text hidden"></div>
     </div>
 
-    <!-- Approved Wi-Fi Details -->
-    <div class="info-box" id="approvedBox">
-      <div class="approved-banner">রিকোয়েস্ট অনুমোদিত হয়েছে!</div>
-
-      <div class="cred-card">
-        <div>
-          <div class="cred-label">Wi-Fi Name (SSID)</div>
-          <div class="cred-value" id="wifiNameText">---</div>
+    <!-- অপেক্ষা ও রেজাল্ট সেকশন -->
+    <div id="statusSection" class="hidden">
+      <div id="waitingView" class="waiting-box">
+        <div class="spinner"></div>
+        <div class="waiting-title">অনুমোদনের অপেক্ষায়...</div>
+        <div class="waiting-desc">
+          আপনার রিকোয়েস্ট পাঠানো হয়েছে। অ্যাডমিন অনুমোদন করলে এখানেই Wi-Fi নাম ও পাসওয়ার্ড চলে আসবে।
         </div>
-        <button type="button" class="btn-copy" id="copyNameBtn" onclick="copyText('wifiNameText', 'copyNameBtn', 'Wi-Fi নাম কপি হয়েছে')">
-          Copy
-        </button>
+        <button type="button" id="checkNowBtn" class="btn btn-secondary">এখনই চেক করুন</button>
+        <button type="button" id="resetBtn" class="btn btn-secondary">নতুন করে চেষ্টা করুন</button>
       </div>
 
-      <div class="cred-card">
-        <div>
-          <div class="cred-label">Wi-Fi Password</div>
-          <div class="cred-value" id="wifiPassText">---</div>
+      <div id="approvedView" class="hidden">
+        <div class="waiting-title" style="color:#2e7d32; text-align:center;">অনুমোদিত হয়েছে!</div>
+        <div class="cred-box">
+          <div class="cred-row">
+            <div class="cred-label">Wi-Fi নাম (SSID)</div>
+            <div id="outWifiName" class="cred-value">-</div>
+          </div>
+          <div class="cred-row">
+            <div class="cred-label">Wi-Fi পাসওয়ার্ড</div>
+            <div id="outWifiPass" class="cred-value">-</div>
+          </div>
         </div>
-        <button type="button" class="btn-copy" id="copyPassBtn" onclick="copyText('wifiPassText', 'copyPassBtn', 'পাসওয়ার্ড কপি হয়েছে')">
-          Copy
-        </button>
+        <button type="button" id="copyPassBtn" class="btn btn-copy">পাসওয়ার্ড কপি করুন</button>
+        <button type="button" id="newReqAfterApproveBtn" class="btn btn-secondary">নতুন রিকোয়েস্ট</button>
       </div>
 
-      <div class="guide-note">
-        <strong>Copy</strong> বাটনে চাপ দিয়ে পাসওয়ার্ড কপি করুন, এরপর ফোনের <strong>Wi-Fi Settings</strong>-এ গিয়ে ওই Wi-Fi নামে পেস্ট করে কানেক্ট করুন।
+      <div id="rejectedView" class="hidden">
+        <div class="rejected-box">
+          <strong>রিকোয়েস্ট বাতিল করা হয়েছে</strong>
+          <p style="margin-top:6px; font-size:13px;">অ্যাডমিন আপনার রিকোয়েস্টটি অনুমোদন করেননি।</p>
+        </div>
+        <button type="button" id="newReqAfterRejectBtn" class="btn btn-secondary">নতুন করে চেষ্টা করুন</button>
       </div>
-
-      <button type="button" class="btn-secondary" onclick="resetFlow()">আবার রিকোয়েস্ট করুন</button>
-    </div>
-
-    <!-- Rejected / Error Screen -->
-    <div class="status-box" id="rejectedBox">
-      <div class="waiting-title" id="rejectedTitle" style="color: #d90429;">রিকোয়েস্ট বাতিল করা হয়েছে</div>
-      <div class="waiting-desc" id="rejectedDesc">
-        এই মুহূর্তে অ্যাক্সেস দেওয়া সম্ভব হয়নি। প্রয়োজনে আবার রিকোয়েস্ট পাঠাতে পারেন।
-      </div>
-      <button type="button" class="btn-primary" onclick="resetFlow()">আবার রিকোয়েস্ট পাঠান</button>
     </div>
   </div>
 
-  <div class="toast" id="toast"></div>
-
   <script>
-    const DB_ROOT = "https://server-66bae-default-rtdb.europe-west1.firebasedatabase.app";
-    const WIFI_CONTROLLER_URL = `${DB_ROOT}/Wi-Fi_controller.json`;
+    const DB_BASE = "https://server-66bae-default-rtdb.europe-west1.firebasedatabase.app";
+    const STORAGE_KEY = "active_wifi_request_id";
 
-    const requestForm = document.getElementById("requestForm");
+    const formSection = document.getElementById("formSection");
+    const statusSection = document.getElementById("statusSection");
+    const waitingView = document.getElementById("waitingView");
+    const approvedView = document.getElementById("approvedView");
+    const rejectedView = document.getElementById("rejectedView");
+
+    const userNameInput = document.getElementById("userName");
+    const userAddressInput = document.getElementById("userAddress");
     const submitBtn = document.getElementById("submitBtn");
-    const waitingBox = document.getElementById("waitingBox");
-    const approvedBox = document.getElementById("approvedBox");
-    const rejectedBox = document.getElementById("rejectedBox");
-    const rejectedTitle = document.getElementById("rejectedTitle");
-    const rejectedDesc = document.getElementById("rejectedDesc");
-    const wifiNameText = document.getElementById("wifiNameText");
-    const wifiPassText = document.getElementById("wifiPassText");
-    const toastEl = document.getElementById("toast");
+    const formError = document.getElementById("formError");
+
+    const checkNowBtn = document.getElementById("checkNowBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const newReqAfterApproveBtn = document.getElementById("newReqAfterApproveBtn");
+    const newReqAfterRejectBtn = document.getElementById("newReqAfterRejectBtn");
+    const copyPassBtn = document.getElementById("copyPassBtn");
+
+    const outWifiName = document.getElementById("outWifiName");
+    const outWifiPass = document.getElementById("outWifiPass");
 
     let pollTimer = null;
-    let activeReqId = null;
+    let currentRequestId = localStorage.getItem(STORAGE_KEY) || "";
 
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.add("show");
-      setTimeout(() => {
-        toastEl.classList.remove("show");
-      }, 2400);
+    function showError(msg) {
+      formError.textContent = msg;
+      formError.classList.remove("hidden");
+    }
+
+    function hideError() {
+      formError.textContent = "";
+      formError.classList.add("hidden");
     }
 
     function stopPolling() {
-      if (pollTimer) {
+      if (pollTimer !== null) {
         clearInterval(pollTimer);
         pollTimer = null;
       }
     }
 
-    function resetFlow() {
+    function showForm() {
       stopPolling();
-      activeReqId = null;
-      waitingBox.style.display = "none";
-      approvedBox.style.display = "none";
-      rejectedBox.style.display = "none";
-      requestForm.style.display = "block";
+      localStorage.removeItem(STORAGE_KEY);
+      currentRequestId = "";
+      statusSection.classList.add("hidden");
+      approvedView.classList.add("hidden");
+      rejectedView.classList.add("hidden");
+      waitingView.classList.remove("hidden");
+      formSection.classList.remove("hidden");
       submitBtn.disabled = false;
       submitBtn.textContent = "রিকোয়েস্ট পাঠান";
-      document.getElementById("copyNameBtn").classList.remove("copied");
-      document.getElementById("copyNameBtn").textContent = "Copy";
-      document.getElementById("copyPassBtn").classList.remove("copied");
-      document.getElementById("copyPassBtn").textContent = "Copy";
     }
 
-    document.getElementById("cancelWaitBtn").addEventListener("click", resetFlow);
+    function showWaiting() {
+      formSection.classList.add("hidden");
+      statusSection.classList.remove("hidden");
+      approvedView.classList.add("hidden");
+      rejectedView.classList.add("hidden");
+      waitingView.classList.remove("hidden");
+    }
 
     async function fetchWifiCredentials() {
-      const res = await fetch(WIFI_CONTROLLER_URL, { cache: "no-store" });
-      if (!res.ok) throw new Error("Failed to fetch Wi-Fi config");
+      const res = await fetch(`${DB_BASE}/Wi-Fi_controller.json?t=${Date.now()}`, {
+        cache: "no-store"
+      });
+      if (!res.ok) {
+        throw new Error("Wi-Fi তথ্য আনা যায়নি");
+      }
       const data = await res.json();
-      const ssid = data && data.Wi-Fi_name ? String(data.Wi-Fi_name) : "Mosjid Wifi";
-      const password = data && data.Password !== undefined ? String(data.Password) : "";
-      return { ssid, password };
+      return {
+        wifiName: data && data.Wi-Fi_name ? String(data.Wi-Fi_name) : (data && data["Wi-Fi_name"] ? String(data["Wi-Fi_name"]) : ""),
+        password: data && data.Password ? String(data.Password) : ""
+      };
     }
 
-    async function checkRequestStatus(reqId) {
-      try {
-        const res = await fetch(`${DB_ROOT}/requests/${encodeURIComponent(reqId)}.json`, { cache: "no-store" });
-        if (!res.ok) return;
-        const reqData = await res.json();
-        if (!reqData) return;
+    async function showApprovedCredentials() {
+      stopPolling();
+      waitingView.classList.add("hidden");
+      rejectedView.classList.add("hidden");
+      approvedView.classList.remove("hidden");
 
-        if (reqData.status === "approved") {
-          stopPolling();
-          const creds = await fetchWifiCredentials();
-          wifiNameText.textContent = creds.ssid;
-          wifiPassText.textContent = creds.password;
-          waitingBox.style.display = "none";
-          approvedBox.style.display = "block";
-        } else if (reqData.status === "rejected") {
-          stopPolling();
-          waitingBox.style.display = "none";
-          rejectedTitle.textContent = "রিকোয়েস্ট বাতিল করা হয়েছে";
-          rejectedDesc.textContent = "অ্যাডমিন আপনার রিকোয়েস্টটি বাতিল করেছেন।";
-          rejectedBox.style.display = "block";
-        }
+      try {
+        const cfg = await fetchWifiCredentials();
+        outWifiName.textContent = cfg.wifiName || "সেট করা হয়নি";
+        outWifiPass.textContent = cfg.password || "সেট করা হয়নি";
       } catch (err) {
-        // নেটওয়ার্ক সাময়িক সমস্যা হলে পোলিং চলতে থাকবে
+        outWifiName.textContent = "লোড করা যায়নি";
+        outWifiPass.textContent = "আবার চেষ্টা করুন";
       }
     }
 
-    requestForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const nameInput = document.getElementById("userName");
-      const addrInput = document.getElementById("userAddress");
+    function showRejected() {
+      stopPolling();
+      waitingView.classList.add("hidden");
+      approvedView.classList.add("hidden");
+      rejectedView.classList.remove("hidden");
+    }
 
-      const name = nameInput.value.trim();
-      const address = addrInput.value.trim();
+    async function checkRequestStatus() {
+      if (!currentRequestId) {
+        return;
+      }
+      try {
+        const res = await fetch(`${DB_BASE}/requests/${encodeURIComponent(currentRequestId)}.json?t=${Date.now()}`, {
+          cache: "no-store"
+        });
+        if (!res.ok) {
+          return;
+        }
+        const reqData = await res.json();
+        if (!reqData) {
+          return;
+        }
+
+        const st = String(reqData.status || "pending").toLowerCase().trim();
+        if (st === "approved") {
+          await showApprovedCredentials();
+        } else if (st === "rejected") {
+          showRejected();
+        }
+      } catch (err) {
+        // নেটওয়ার্ক সাময়িক সমস্যা হলে পরবর্তী লুপে আবার চেক করবে
+      }
+    }
+
+    function startPolling() {
+      stopPolling();
+      checkRequestStatus();
+      pollTimer = setInterval(checkRequestStatus, 2000);
+    }
+
+    submitBtn.addEventListener("click", async function () {
+      hideError();
+      const name = userNameInput.value.trim();
+      const address = userAddressInput.value.trim();
 
       if (!name) {
-        showToast("অনুগ্রহ করে আপনার নাম লিখুন");
-        nameInput.focus();
+        showError("দয়া করে আপনার নাম লিখুন।");
         return;
       }
 
       submitBtn.disabled = true;
       submitBtn.textContent = "পাঠানো হচ্ছে...";
 
-      const reqId = "req_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
-      activeReqId = reqId;
-
+      const reqId = "req_" + Date.now() + "_" + Math.random().toString(36).substring(2, 7);
       const payload = {
         id: reqId,
         name: name,
@@ -523,63 +406,64 @@
       };
 
       try {
-        const res = await fetch(`${DB_ROOT}/requests/${encodeURIComponent(reqId)}.json`, {
+        const res = await fetch(`${DB_BASE}/requests/${encodeURIComponent(reqId)}.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
 
-        if (!res.ok) throw new Error("Database write error");
+        if (!res.ok) {
+          throw new Error("রিকোয়েস্ট পাঠানো যায়নি");
+        }
 
-        requestForm.style.display = "none";
-        waitingBox.style.display = "block";
-        showToast("রিকোয়েস্ট সফলভাবে পাঠানো হয়েছে");
+        currentRequestId = reqId;
+        localStorage.setItem(STORAGE_KEY, reqId);
+        userNameInput.value = "";
+        userAddressInput.value = "";
 
-        checkRequestStatus(reqId);
-        pollTimer = setInterval(() => checkRequestStatus(reqId), 2000);
+        showWaiting();
+        startPolling();
       } catch (err) {
         submitBtn.disabled = false;
         submitBtn.textContent = "রিকোয়েস্ট পাঠান";
-        showToast("রিকোয়েস্ট পাঠাতে সমস্যা হয়েছে, আবার চেষ্টা করুন");
+        showError("ইন্টারনেট বা ডাটাবেস সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
       }
     });
 
-    function copyText(elementId, btnId, successMsg) {
-      const text = document.getElementById(elementId).textContent;
-      if (!text || text === "---") return;
+    checkNowBtn.addEventListener("click", function () {
+      checkRequestStatus();
+    });
 
-      const btn = document.getElementById(btnId);
+    resetBtn.addEventListener("click", showForm);
+    newReqAfterApproveBtn.addEventListener("click", showForm);
+    newReqAfterRejectBtn.addEventListener("click", showForm);
 
-      function markCopied() {
-        btn.textContent = "Copied";
-        btn.classList.add("copied");
-        showToast(successMsg);
-        setTimeout(() => {
-          btn.textContent = "Copy";
-          btn.classList.remove("copied");
-        }, 1800);
+    copyPassBtn.addEventListener("click", async function () {
+      const passText = outWifiPass.textContent.trim();
+      if (!passText || passText === "-" || passText === "লোড করা যায়নি") {
+        return;
       }
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(markCopied).catch(() => fallbackCopy(text, markCopied));
-      } else {
-        fallbackCopy(text, markCopied);
-      }
-    }
-
-    function fallbackCopy(text, onDone) {
-      const tempInput = document.createElement("input");
-      tempInput.value = text;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      tempInput.setSelectionRange(0, 99999);
       try {
-        document.execCommand("copy");
-        onDone();
-      } catch (e) {
-        showToast("কপি করা যায়নি, ম্যানুয়ালি কপি করুন");
-      }
-      document.body.removeChild(tempInput);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(passText);
+        } else {
+          const temp = document.createElement("textarea");
+          temp.value = passText;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand("copy");
+          document.body.removeChild(temp);
+        }
+        const oldText = copyPassBtn.textContent;
+        copyPassBtn.textContent = "কপি হয়েছে!";
+        setTimeout(() => { copyPassBtn.textContent = oldText; }, 1600);
+      } catch (e) {}
+    });
+
+    // পেজ রিলোড হলে আগের পেন্ডিং রিকোয়েস্ট অটোমেটিক ট্র্যাক করবে
+    if (currentRequestId) {
+      showWaiting();
+      startPolling();
     }
   </script>
 </body>
