@@ -48,7 +48,7 @@
       align-items: center;
       justify-content: center;
       color: #fff;
-      font-size: 26px;
+      font-size: 24px;
       font-weight: bold;
     }
     h1 {
@@ -113,7 +113,7 @@
       background: #2e7d32;
       color: #fff;
       margin-top: 10px;
-      padding: 10px 14px;
+      padding: 11px 14px;
       font-size: 14px;
     }
     .hidden {
@@ -192,11 +192,10 @@
 </head>
 <body>
   <div class="card">
-    <div class="icon-box">📶</div>
+    <div class="icon-box">Wi-Fi</div>
     <h1>Wi-Fi Access Request</h1>
     <p class="subtitle">অনুমোদনের জন্য আপনার তথ্য পাঠান</p>
 
-    <!-- রিকোয়েস্ট ফর্ম -->
     <div id="formSection">
       <div class="form-group">
         <label for="userName">আপনার নাম *</label>
@@ -210,7 +209,6 @@
       <div id="formError" class="error-text hidden"></div>
     </div>
 
-    <!-- অপেক্ষা ও রেজাল্ট সেকশন -->
     <div id="statusSection" class="hidden">
       <div id="waitingView" class="waiting-box">
         <div class="spinner"></div>
@@ -235,6 +233,7 @@
           </div>
         </div>
         <button type="button" id="copyPassBtn" class="btn btn-copy">পাসওয়ার্ড কপি করুন</button>
+        <button type="button" id="retryCredsBtn" class="btn btn-secondary">তথ্য পুনরায় লোড করুন</button>
         <button type="button" id="newReqAfterApproveBtn" class="btn btn-secondary">নতুন রিকোয়েস্ট</button>
       </div>
 
@@ -250,6 +249,8 @@
 
   <script>
     const DB_BASE = "https://server-66bae-default-rtdb.europe-west1.firebasedatabase.app";
+    const REQUESTS_URL = DB_BASE + "/requests";
+    const CONTROLLER_URL = DB_BASE + "/Wi-Fi_controller";
     const STORAGE_KEY = "active_wifi_request_id";
 
     const formSection = document.getElementById("formSection");
@@ -265,6 +266,7 @@
 
     const checkNowBtn = document.getElementById("checkNowBtn");
     const resetBtn = document.getElementById("resetBtn");
+    const retryCredsBtn = document.getElementById("retryCredsBtn");
     const newReqAfterApproveBtn = document.getElementById("newReqAfterApproveBtn");
     const newReqAfterRejectBtn = document.getElementById("newReqAfterRejectBtn");
     const copyPassBtn = document.getElementById("copyPassBtn");
@@ -314,17 +316,30 @@
     }
 
     async function fetchWifiCredentials() {
-      const res = await fetch(`${DB_BASE}/Wi-Fi_controller.json?t=${Date.now()}`, {
-        cache: "no-store"
-      });
-      if (!res.ok) {
-        throw new Error("Wi-Fi তথ্য আনা যায়নি");
+      outWifiName.textContent = "লোড হচ্ছে...";
+      outWifiPass.textContent = "লোড হচ্ছে...";
+
+      try {
+        const res = await fetch(`${CONTROLLER_URL}.json?t=${Date.now()}`, {
+          cache: "no-store"
+        });
+        if (!res.ok) {
+          throw new Error("HTTP " + res.status);
+        }
+        const data = await res.json();
+        if (!data || typeof data !== "object") {
+          throw new Error("Empty controller data");
+        }
+
+        const rawName = data["Wi-Fi_name"] !== undefined ? data["Wi-Fi_name"] : (data.wifiName || "");
+        const rawPass = data["Password"] !== undefined ? data["Password"] : (data.password || "");
+
+        outWifiName.textContent = String(rawName).trim() || "সেট করা হয়নি";
+        outWifiPass.textContent = String(rawPass).trim() || "সেট করা হয়নি";
+      } catch (err) {
+        outWifiName.textContent = "লোড করা যায়নি";
+        outWifiPass.textContent = "তথ্য পুনরায় লোড করুন চাপুন";
       }
-      const data = await res.json();
-      return {
-        wifiName: data && data.Wi-Fi_name ? String(data.Wi-Fi_name) : (data && data["Wi-Fi_name"] ? String(data["Wi-Fi_name"]) : ""),
-        password: data && data.Password ? String(data.Password) : ""
-      };
     }
 
     async function showApprovedCredentials() {
@@ -332,15 +347,7 @@
       waitingView.classList.add("hidden");
       rejectedView.classList.add("hidden");
       approvedView.classList.remove("hidden");
-
-      try {
-        const cfg = await fetchWifiCredentials();
-        outWifiName.textContent = cfg.wifiName || "সেট করা হয়নি";
-        outWifiPass.textContent = cfg.password || "সেট করা হয়নি";
-      } catch (err) {
-        outWifiName.textContent = "লোড করা যায়নি";
-        outWifiPass.textContent = "আবার চেষ্টা করুন";
-      }
+      await fetchWifiCredentials();
     }
 
     function showRejected() {
@@ -355,7 +362,7 @@
         return;
       }
       try {
-        const res = await fetch(`${DB_BASE}/requests/${encodeURIComponent(currentRequestId)}.json?t=${Date.now()}`, {
+        const res = await fetch(`${REQUESTS_URL}/${encodeURIComponent(currentRequestId)}.json?t=${Date.now()}`, {
           cache: "no-store"
         });
         if (!res.ok) {
@@ -373,7 +380,6 @@
           showRejected();
         }
       } catch (err) {
-        // নেটওয়ার্ক সাময়িক সমস্যা হলে পরবর্তী লুপে আবার চেক করবে
       }
     }
 
@@ -406,14 +412,14 @@
       };
 
       try {
-        const res = await fetch(`${DB_BASE}/requests/${encodeURIComponent(reqId)}.json`, {
+        const res = await fetch(`${REQUESTS_URL}/${encodeURIComponent(reqId)}.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
 
         if (!res.ok) {
-          throw new Error("রিকোয়েস্ট পাঠানো যায়নি");
+          throw new Error("HTTP " + res.status);
         }
 
         currentRequestId = reqId;
@@ -434,13 +440,17 @@
       checkRequestStatus();
     });
 
+    retryCredsBtn.addEventListener("click", function () {
+      fetchWifiCredentials();
+    });
+
     resetBtn.addEventListener("click", showForm);
     newReqAfterApproveBtn.addEventListener("click", showForm);
     newReqAfterRejectBtn.addEventListener("click", showForm);
 
     copyPassBtn.addEventListener("click", async function () {
       const passText = outWifiPass.textContent.trim();
-      if (!passText || passText === "-" || passText === "লোড করা যায়নি") {
+      if (!passText || passText === "-" || passText.includes("লোড") || passText.includes("চাপুন")) {
         return;
       }
       try {
@@ -460,7 +470,6 @@
       } catch (e) {}
     });
 
-    // পেজ রিলোড হলে আগের পেন্ডিং রিকোয়েস্ট অটোমেটিক ট্র্যাক করবে
     if (currentRequestId) {
       showWaiting();
       startPolling();
