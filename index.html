@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wi-Fi Access Request</title>
+  <title>Wi-Fi Access Portal</title>
   <style>
     * {
       box-sizing: border-box;
@@ -11,241 +11,443 @@
       padding: 0;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
+
+    :root {
+      --bg-1: #120826;
+      --bg-2: #3b0d4c;
+      --bg-3: #b91c4e;
+      --bg-4: #ea580c;
+      --surface: #fffdf9;
+      --surface-soft: #f8f5ff;
+      --ink: #171524;
+      --muted: #67627d;
+      --primary: #e11d48;
+      --accent: #f97316;
+      --violet: #7c3aed;
+      --emerald: #059669;
+      --rose: #dc2626;
+      --border: rgba(124, 58, 237, 0.14);
+    }
+
     body {
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 18px;
-      background: linear-gradient(135deg, #ff512f 0%, #dd2476 55%, #ff7e5f 100%);
+      background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 36%, var(--bg-3) 72%, var(--bg-4) 100%);
+      background-size: 220% 220%;
+      animation: bgShift 12s ease infinite;
     }
-    .card {
+
+    @keyframes bgShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .shell {
       width: 100%;
-      max-width: 400px;
-      background: #fffdf9;
-      border-radius: 20px;
-      padding: 24px 20px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+      max-width: 420px;
+      background: var(--surface);
+      border-radius: 26px;
+      padding: 24px 20px 22px;
+      box-shadow: 0 24px 60px rgba(8, 3, 20, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.25);
       position: relative;
       overflow: hidden;
+      animation: cardEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .card::before {
-      content: "";
+
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(18px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .top-bar {
       position: absolute;
       top: 0;
       left: 0;
       right: 0;
-      height: 5px;
-      background: linear-gradient(90deg, #d32f2f, #ff5722, #9c27b0);
+      height: 6px;
+      background: linear-gradient(90deg, #7c3aed, #ec4899, #f43f5e, #f97316, #eab308);
     }
-    .icon-box {
-      width: 58px;
-      height: 58px;
+
+    .hero {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .hero-badge {
+      width: 64px;
+      height: 64px;
       margin: 6px auto 12px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, #ff5722, #d32f2f);
+      border-radius: 20px;
+      background: linear-gradient(135deg, #7c3aed 0%, #e11d48 55%, #f97316 100%);
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 12px 26px rgba(225, 29, 72, 0.32);
       color: #fff;
-      font-size: 24px;
-      font-weight: bold;
     }
-    h1 {
-      text-align: center;
+
+    .hero h1 {
       font-size: 22px;
-      color: #8e1b5c;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      background: linear-gradient(90deg, #4c1d95, #be123c, #ea580c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
       margin-bottom: 4px;
     }
-    .subtitle {
-      text-align: center;
+
+    .hero p {
       font-size: 13px;
-      color: #666;
-      margin-bottom: 18px;
+      color: var(--muted);
     }
-    .form-group {
+
+    .field-group {
       margin-bottom: 14px;
     }
-    label {
+
+    .field-label {
       display: block;
-      font-size: 13px;
-      font-weight: 600;
-      color: #333;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
       margin-bottom: 6px;
     }
-    input {
+
+    .input-box {
       width: 100%;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1.5px solid #e6dcd9;
-      background: #fff;
+      padding: 13px 15px;
+      border-radius: 14px;
+      border: 1.5px solid #e7e2f3;
+      background: #ffffff;
       font-size: 15px;
-      color: #1e1e1e;
+      color: var(--ink);
       outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    input:focus {
-      border-color: #d32f2f;
+
+    .input-box:focus {
+      border-color: var(--violet);
+      box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.12);
     }
+
     .btn {
       width: 100%;
       padding: 13px 16px;
       border: none;
-      border-radius: 12px;
+      border-radius: 14px;
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.14s ease, box-shadow 0.2s ease, opacity 0.2s ease;
     }
+
     .btn:active {
-      transform: scale(0.98);
+      transform: scale(0.97);
     }
-    .btn-primary {
-      background: linear-gradient(90deg, #e53935, #ff5722);
+
+    .btn-gradient {
+      background: linear-gradient(135deg, #7c3aed 0%, #e11d48 55%, #f97316 100%);
       color: #fff;
+      box-shadow: 0 10px 22px rgba(225, 29, 72, 0.28);
       margin-top: 4px;
     }
-    .btn-secondary {
-      background: #f4ecea;
-      color: #333;
+
+    .btn-ghost {
+      background: var(--surface-soft);
+      color: var(--ink);
+      border: 1px solid var(--border);
       margin-top: 10px;
-    }
-    .btn-copy {
-      background: #2e7d32;
-      color: #fff;
-      margin-top: 10px;
+      font-size: 13.5px;
       padding: 11px 14px;
-      font-size: 14px;
     }
+
     .hidden {
-      display: none;
+      display: none !important;
     }
-    .waiting-box {
+
+    .wait-wrap {
       text-align: center;
-      padding: 10px 0;
+      padding: 8px 0 4px;
     }
-    .spinner {
-      width: 44px;
-      height: 44px;
-      margin: 12px auto 16px;
-      border: 4px solid #f3e5f5;
-      border-top: 4px solid #d32f2f;
+
+    .ring-loader {
+      width: 48px;
+      height: 48px;
+      margin: 10px auto 14px;
       border-radius: 50%;
-      animation: spin 0.9s linear infinite;
+      border: 4px solid #f1ebff;
+      border-top-color: #7c3aed;
+      border-right-color: #e11d48;
+      animation: spin 0.85s linear infinite;
     }
+
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
-    .waiting-title {
-      font-size: 18px;
-      font-weight: 700;
-      color: #222;
-      margin-bottom: 6px;
-    }
-    .waiting-desc {
-      font-size: 13.5px;
-      color: #555;
-      line-height: 1.5;
-      margin-bottom: 12px;
-    }
-    .cred-box {
-      background: #f1f8e9;
-      border: 1.5px solid #81c784;
-      border-radius: 14px;
-      padding: 16px;
-      margin-top: 10px;
-    }
-    .cred-row {
-      margin-bottom: 12px;
-    }
-    .cred-row:last-child {
-      margin-bottom: 0;
-    }
-    .cred-label {
-      font-size: 12px;
-      color: #4e6e50;
-      font-weight: 600;
-    }
-    .cred-value {
+
+    .wait-title {
       font-size: 18px;
       font-weight: 800;
-      color: #1b5e20;
-      word-break: break-all;
-      margin-top: 2px;
+      color: var(--ink);
+      margin-bottom: 6px;
     }
-    .error-text {
-      color: #c62828;
+
+    .wait-sub {
       font-size: 13px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 12px;
+    }
+
+    .approved-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(90deg, rgba(5, 150, 105, 0.12), rgba(16, 185, 129, 0.2));
+      border: 1px solid rgba(5, 150, 105, 0.3);
+      color: #065f46;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 15px;
+      margin-bottom: 14px;
+    }
+
+    /* আলাদা দুটি প্রিমিয়াম কার্ড */
+    .cred-card {
+      border-radius: 18px;
+      padding: 15px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .cred-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .card-ssid {
+      background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%);
+      border: 1.5px solid #c7d2fe;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.1);
+    }
+
+    .card-pass {
+      background: linear-gradient(135deg, #fff1f2 0%, #fff7ed 100%);
+      border: 1.5px solid #fecdd3;
+      box-shadow: 0 8px 20px rgba(225, 29, 72, 0.1);
+    }
+
+    .cred-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .cred-tag {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 4px;
+    }
+
+    .card-ssid .cred-tag {
+      color: #4338ca;
+    }
+
+    .card-pass .cred-tag {
+      color: #be123c;
+    }
+
+    .cred-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ink);
+      word-break: break-all;
+      line-height: 1.3;
+    }
+
+    .copy-icon-btn {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border-radius: 13px;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s ease, background 0.2s ease;
+    }
+
+    .card-ssid .copy-icon-btn {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(79, 70, 229, 0.28);
+    }
+
+    .card-pass .copy-icon-btn {
+      background: linear-gradient(135deg, #e11d48, #f97316);
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(225, 29, 72, 0.28);
+    }
+
+    .copy-icon-btn:active {
+      transform: scale(0.9);
+    }
+
+    .copy-icon-btn.copied {
+      background: linear-gradient(135deg, #059669, #10b981) !important;
+    }
+
+    .toast-pill {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #18181b;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 99;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .toast-pill.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .err-msg {
+      color: var(--rose);
+      font-size: 13px;
+      font-weight: 600;
       text-align: center;
       margin-top: 10px;
-      font-weight: 600;
     }
-    .rejected-box {
-      background: #ffebee;
-      border: 1.5px solid #ef9a9a;
-      border-radius: 14px;
+
+    .rejected-card {
+      background: #fef2f2;
+      border: 1.5px solid #fecaca;
+      border-radius: 16px;
       padding: 16px;
       text-align: center;
-      color: #b71c1c;
-      margin-top: 10px;
+      color: #991b1b;
+      margin-top: 8px;
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="icon-box">Wi-Fi</div>
-    <h1>Wi-Fi Access Request</h1>
-    <p class="subtitle">অনুমোদনের জন্য আপনার তথ্য পাঠান</p>
+  <div class="shell">
+    <div class="top-bar"></div>
 
-    <div id="formSection">
-      <div class="form-group">
-        <label for="userName">আপনার নাম *</label>
-        <input type="text" id="userName" placeholder="যেমন: Morad Hasan" autocomplete="name" />
+    <div class="hero">
+      <div class="hero-badge" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+          <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+          <circle cx="12" cy="20" r="1.4" fill="currentColor" stroke="none"></circle>
+        </svg>
       </div>
-      <div class="form-group">
-        <label for="userAddress">ঠিকানা (ঐচ্ছিক)</label>
-        <input type="text" id="userAddress" placeholder="যেমন: Gazipur" autocomplete="street-address" />
-      </div>
-      <button type="button" id="submitBtn" class="btn btn-primary">রিকোয়েস্ট পাঠান</button>
-      <div id="formError" class="error-text hidden"></div>
+      <h1>Wi-Fi Access Portal</h1>
+      <p>অনুমোদনের জন্য আপনার তথ্য পাঠান</p>
     </div>
 
+    <!-- ফর্ম সেকশন -->
+    <div id="formSection">
+      <div class="field-group">
+        <label class="field-label" for="userName">আপনার নাম *</label>
+        <input type="text" id="userName" class="input-box" placeholder="যেমন: Morad Hasan" autocomplete="name" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="userAddress">ঠিকানা (ঐচ্ছিক)</label>
+        <input type="text" id="userAddress" class="input-box" placeholder="যেমন: Gazipur, 1745" autocomplete="street-address" />
+      </div>
+      <button type="button" id="submitBtn" class="btn btn-gradient">রিকোয়েস্ট পাঠান</button>
+      <div id="formError" class="err-msg hidden"></div>
+    </div>
+
+    <!-- স্ট্যাটাস সেকশন -->
     <div id="statusSection" class="hidden">
-      <div id="waitingView" class="waiting-box">
-        <div class="spinner"></div>
-        <div class="waiting-title">অনুমোদনের অপেক্ষায়...</div>
-        <div class="waiting-desc">
-          আপনার রিকোয়েস্ট পাঠানো হয়েছে। অ্যাডমিন অনুমোদন করলে এখানেই Wi-Fi নাম ও পাসওয়ার্ড চলে আসবে।
+      <div id="waitingView" class="wait-wrap">
+        <div class="ring-loader"></div>
+        <div class="wait-title">অনুমোদনের অপেক্ষায়...</div>
+        <div class="wait-sub">
+          আপনার রিকোয়েস্ট পাঠানো হয়েছে। অ্যাডমিন অনুমোদন করলে নিচে দুটি আলাদা কার্ডে Wi-Fi নাম ও পাসওয়ার্ড চলে আসবে।
         </div>
-        <button type="button" id="checkNowBtn" class="btn btn-secondary">এখনই চেক করুন</button>
-        <button type="button" id="resetBtn" class="btn btn-secondary">নতুন করে চেষ্টা করুন</button>
+        <button type="button" id="checkNowBtn" class="btn btn-ghost">এখনই চেক করুন</button>
+        <button type="button" id="resetBtn" class="btn btn-ghost">নতুন করে চেষ্টা করুন</button>
       </div>
 
       <div id="approvedView" class="hidden">
-        <div class="waiting-title" style="color:#2e7d32; text-align:center;">অনুমোদিত হয়েছে!</div>
-        <div class="cred-box">
-          <div class="cred-row">
-            <div class="cred-label">Wi-Fi নাম (SSID)</div>
-            <div id="outWifiName" class="cred-value">-</div>
-          </div>
-          <div class="cred-row">
-            <div class="cred-label">Wi-Fi পাসওয়ার্ড</div>
-            <div id="outWifiPass" class="cred-value">-</div>
-          </div>
+        <div class="approved-banner">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span>অনুমোদিত হয়েছে!</span>
         </div>
-        <button type="button" id="copyPassBtn" class="btn btn-copy">পাসওয়ার্ড কপি করুন</button>
-        <button type="button" id="retryCredsBtn" class="btn btn-secondary">তথ্য পুনরায় লোড করুন</button>
-        <button type="button" id="newReqAfterApproveBtn" class="btn btn-secondary">নতুন রিকোয়েস্ট</button>
+
+        <!-- কার্ড ১: Wi-Fi নাম + কপি আইকন -->
+        <div class="cred-card card-ssid">
+          <div class="cred-meta">
+            <div class="cred-tag">Wi-Fi নাম (SSID)</div>
+            <div id="outWifiName" class="cred-val">-</div>
+          </div>
+          <button type="button" id="copyNameIconBtn" class="copy-icon-btn" title="Wi-Fi নাম কপি করুন" aria-label="Wi-Fi নাম কপি করুন">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- কার্ড ২: Wi-Fi পাসওয়ার্ড + কপি আইকন -->
+        <div class="cred-card card-pass">
+          <div class="cred-meta">
+            <div class="cred-tag">Wi-Fi পাসওয়ার্ড</div>
+            <div id="outWifiPass" class="cred-val">-</div>
+          </div>
+          <button type="button" id="copyPassIconBtn" class="copy-icon-btn" title="পাসওয়ার্ড কপি করুন" aria-label="পাসওয়ার্ড কপি করুন">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+          </button>
+        </div>
+
+        <button type="button" id="retryCredsBtn" class="btn btn-ghost">তথ্য পুনরায় লোড করুন</button>
+        <button type="button" id="newReqAfterApproveBtn" class="btn btn-ghost">নতুন রিকোয়েস্ট</button>
       </div>
 
       <div id="rejectedView" class="hidden">
-        <div class="rejected-box">
+        <div class="rejected-card">
           <strong>রিকোয়েস্ট বাতিল করা হয়েছে</strong>
           <p style="margin-top:6px; font-size:13px;">অ্যাডমিন আপনার রিকোয়েস্টটি অনুমোদন করেননি।</p>
         </div>
-        <button type="button" id="newReqAfterRejectBtn" class="btn btn-secondary">নতুন করে চেষ্টা করুন</button>
+        <button type="button" id="newReqAfterRejectBtn" class="btn btn-ghost">নতুন করে চেষ্টা করুন</button>
       </div>
     </div>
   </div>
+
+  <div id="toastPill" class="toast-pill">কপি হয়েছে</div>
 
   <script>
     const DB_BASE = "https://server-66bae-default-rtdb.europe-west1.firebasedatabase.app";
@@ -269,13 +471,25 @@
     const retryCredsBtn = document.getElementById("retryCredsBtn");
     const newReqAfterApproveBtn = document.getElementById("newReqAfterApproveBtn");
     const newReqAfterRejectBtn = document.getElementById("newReqAfterRejectBtn");
-    const copyPassBtn = document.getElementById("copyPassBtn");
 
+    const copyNameIconBtn = document.getElementById("copyNameIconBtn");
+    const copyPassIconBtn = document.getElementById("copyPassIconBtn");
     const outWifiName = document.getElementById("outWifiName");
     const outWifiPass = document.getElementById("outWifiPass");
+    const toastPill = document.getElementById("toastPill");
 
     let pollTimer = null;
+    let toastTimer = null;
     let currentRequestId = localStorage.getItem(STORAGE_KEY) || "";
+
+    function showToast(msg) {
+      toastPill.textContent = msg;
+      toastPill.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastPill.classList.remove("show");
+      }, 1800);
+    }
 
     function showError(msg) {
       formError.textContent = msg;
@@ -338,7 +552,7 @@
         outWifiPass.textContent = String(rawPass).trim() || "সেট করা হয়নি";
       } catch (err) {
         outWifiName.textContent = "লোড করা যায়নি";
-        outWifiPass.textContent = "তথ্য পুনরায় লোড করুন চাপুন";
+        outWifiPass.textContent = "পুনরায় চেষ্টা করুন";
       }
     }
 
@@ -389,6 +603,34 @@
       pollTimer = setInterval(checkRequestStatus, 2000);
     }
 
+    async function copyValueFromCard(text, btnEl, label) {
+      const clean = (text || "").trim();
+      if (!clean || clean === "-" || clean.includes("লোড") || clean.includes("চাপুন") || clean.includes("যায়নি")) {
+        showToast("কপি করার মতো তথ্য নেই");
+        return;
+      }
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(clean);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = clean;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        btnEl.classList.add("copied");
+        showToast(label + " কপি হয়েছে");
+        setTimeout(() => {
+          btnEl.classList.remove("copied");
+        }, 1200);
+      } catch (e) {
+        showToast("কপি করা যায়নি");
+      }
+    }
+
     submitBtn.addEventListener("click", async function () {
       hideError();
       const name = userNameInput.value.trim();
@@ -436,6 +678,14 @@
       }
     });
 
+    copyNameIconBtn.addEventListener("click", function () {
+      copyValueFromCard(outWifiName.textContent, copyNameIconBtn, "Wi-Fi নাম");
+    });
+
+    copyPassIconBtn.addEventListener("click", function () {
+      copyValueFromCard(outWifiPass.textContent, copyPassIconBtn, "পাসওয়ার্ড");
+    });
+
     checkNowBtn.addEventListener("click", function () {
       checkRequestStatus();
     });
@@ -447,28 +697,6 @@
     resetBtn.addEventListener("click", showForm);
     newReqAfterApproveBtn.addEventListener("click", showForm);
     newReqAfterRejectBtn.addEventListener("click", showForm);
-
-    copyPassBtn.addEventListener("click", async function () {
-      const passText = outWifiPass.textContent.trim();
-      if (!passText || passText === "-" || passText.includes("লোড") || passText.includes("চাপুন")) {
-        return;
-      }
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(passText);
-        } else {
-          const temp = document.createElement("textarea");
-          temp.value = passText;
-          document.body.appendChild(temp);
-          temp.select();
-          document.execCommand("copy");
-          document.body.removeChild(temp);
-        }
-        const oldText = copyPassBtn.textContent;
-        copyPassBtn.textContent = "কপি হয়েছে!";
-        setTimeout(() => { copyPassBtn.textContent = oldText; }, 1600);
-      } catch (e) {}
-    });
 
     if (currentRequestId) {
       showWaiting();
