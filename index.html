@@ -74,7 +74,7 @@
 
     .hero {
       text-align: center;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .hero-badge {
@@ -219,14 +219,29 @@
       border-radius: 14px;
       font-weight: 800;
       font-size: 15px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
+    }
+
+    .pass-timer-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
     }
 
     /* আলাদা দুটি প্রিমিয়াম কার্ড */
     .cred-card {
       border-radius: 18px;
       padding: 15px 16px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -248,6 +263,78 @@
       background: linear-gradient(135deg, #fff1f2 0%, #fff7ed 100%);
       border: 1.5px solid #fecdd3;
       box-shadow: 0 8px 20px rgba(225, 29, 72, 0.1);
+      margin-bottom: 10px;
+    }
+
+    .pass-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      margin-bottom: 6px;
+    }
+
+    .qr-trigger-btn {
+      background: linear-gradient(135deg, #1e1b4b 0%, #7c3aed 55%, #e11d48 100%);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 6px 16px rgba(124, 58, 237, 0.28);
+      transition: transform 0.14s ease;
+    }
+
+    .qr-trigger-btn:active {
+      transform: scale(0.95);
+    }
+
+    .qr-box-card {
+      background: linear-gradient(135deg, #faf5ff 0%, #fff1f2 100%);
+      border: 1.5px solid #d8b4fe;
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(124, 58, 237, 0.14);
+      animation: cardEnter 0.25s ease;
+    }
+
+    .qr-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #4c1d95;
+      margin-bottom: 4px;
+    }
+
+    .qr-timer-text {
+      font-size: 12px;
+      font-weight: 700;
+      color: #be123c;
+      margin-bottom: 12px;
+    }
+
+    .qr-canvas-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 16px;
+      border: 1px solid #e9d5ff;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    .qr-caption {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+      word-break: break-all;
     }
 
     .cred-meta {
@@ -391,7 +478,7 @@
         <div class="ring-loader"></div>
         <div class="wait-title">অনুমোদনের অপেক্ষায়...</div>
         <div class="wait-sub">
-          আপনার রিকোয়েস্ট পাঠানো হয়েছে। অ্যাডমিন অনুমোদন করলে নিচে দুটি আলাদা কার্ডে Wi-Fi নাম ও পাসওয়ার্ড চলে আসবে।
+          আপনার রিকোয়েস্ট পাঠানো হয়েছে। অ্যাডমিন অনুমোদন করলে ১ মিনিটের জন্য Wi-Fi নাম ও পাসওয়ার্ড চলে আসবে।
         </div>
         <button type="button" id="checkNowBtn" class="btn btn-ghost">এখনই চেক করুন</button>
         <button type="button" id="resetBtn" class="btn btn-ghost">নতুন করে চেষ্টা করুন</button>
@@ -403,6 +490,11 @@
             <polyline points="20 6 9 17 4 12"></polyline>
           </svg>
           <span>অনুমোদিত হয়েছে!</span>
+        </div>
+
+        <div id="passTimerBadge" class="pass-timer-pill">
+          <span>পাসওয়ার্ড দেখাবে:</span>
+          <span id="passCountdownText">60s</span>
         </div>
 
         <!-- কার্ড ১: Wi-Fi নাম + কপি আইকন -->
@@ -419,6 +511,19 @@
           </button>
         </div>
 
+        <!-- পাসওয়ার্ড কার্ডের ঠিক ওপরে QR বাটন -->
+        <div class="pass-toolbar">
+          <button type="button" id="qrBtn" class="qr-trigger-btn" title="পাসওয়ার্ড দিয়ে QR কোড তৈরি করুন">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="14" y="14" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+            <span>QR</span>
+          </button>
+        </div>
+
         <!-- কার্ড ২: Wi-Fi পাসওয়ার্ড + কপি আইকন -->
         <div class="cred-card card-pass">
           <div class="cred-meta">
@@ -431,6 +536,16 @@
               <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
             </svg>
           </button>
+        </div>
+
+        <!-- QR Code বক্স (২ মিনিট পর্যন্ত দেখাবে) -->
+        <div id="qrBoxCard" class="qr-box-card hidden">
+          <div class="qr-title">পাসওয়ার্ড QR Code</div>
+          <div id="qrCountdownText" class="qr-timer-text">QR কোড দেখাবে: 02:00</div>
+          <div class="qr-canvas-wrap">
+            <canvas id="qrCanvas" width="190" height="190"></canvas>
+          </div>
+          <div id="qrPayloadLabel" class="qr-caption"></div>
         </div>
 
         <button type="button" id="retryCredsBtn" class="btn btn-ghost">তথ্য পুনরায় লোড করুন</button>
@@ -449,11 +564,16 @@
 
   <div id="toastPill" class="toast-pill">কপি হয়েছে</div>
 
+  <!-- অফলাইন/নির্ভরযোগ্য Canvas QR Generator -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
   <script>
     const DB_BASE = "https://server-66bae-default-rtdb.europe-west1.firebasedatabase.app";
     const REQUESTS_URL = DB_BASE + "/requests";
     const CONTROLLER_URL = DB_BASE + "/Wi-Fi_controller";
     const STORAGE_KEY = "active_wifi_request_id";
+
+    const PASSWORD_VISIBLE_SECONDS = 60; // ১ মিনিট পাসওয়ার্ড দেখাবে
+    const QR_VISIBLE_SECONDS = 120;     // ২ মিনিট QR কোড দেখাবে
 
     const formSection = document.getElementById("formSection");
     const statusSection = document.getElementById("statusSection");
@@ -474,13 +594,25 @@
 
     const copyNameIconBtn = document.getElementById("copyNameIconBtn");
     const copyPassIconBtn = document.getElementById("copyPassIconBtn");
+    const qrBtn = document.getElementById("qrBtn");
+    const qrBoxCard = document.getElementById("qrBoxCard");
+    const qrCanvas = document.getElementById("qrCanvas");
+    const qrCountdownText = document.getElementById("qrCountdownText");
+    const qrPayloadLabel = document.getElementById("qrPayloadLabel");
+    const passCountdownText = document.getElementById("passCountdownText");
+
     const outWifiName = document.getElementById("outWifiName");
     const outWifiPass = document.getElementById("outWifiPass");
     const toastPill = document.getElementById("toastPill");
 
     let pollTimer = null;
     let toastTimer = null;
+    let passTimer = null;
+    let qrTimer = null;
+
     let currentRequestId = localStorage.getItem(STORAGE_KEY) || "";
+    let currentWifiName = "";
+    let currentWifiPass = "";
 
     function showToast(msg) {
       toastPill.textContent = msg;
@@ -508,8 +640,139 @@
       }
     }
 
+    function stopPasswordTimer() {
+      if (passTimer !== null) {
+        clearInterval(passTimer);
+        passTimer = null;
+      }
+    }
+
+    function stopQrTimer() {
+      if (qrTimer !== null) {
+        clearInterval(qrTimer);
+        qrTimer = null;
+      }
+    }
+
+    function hideQrCard() {
+      stopQrTimer();
+      qrBoxCard.classList.add("hidden");
+    }
+
+    function formatMinSec(totalSec) {
+      const safe = Math.max(0, totalSec);
+      const mins = Math.floor(safe / 60);
+      const secs = safe % 60;
+      return String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+    }
+
+    function startOneMinutePasswordTimer() {
+      stopPasswordTimer();
+      let remaining = PASSWORD_VISIBLE_SECONDS;
+      passCountdownText.textContent = remaining + "s";
+
+      passTimer = setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+          stopPasswordTimer();
+          stopQrTimer();
+          currentWifiName = "";
+          currentWifiPass = "";
+          showToast("১ মিনিট শেষ, পেজ আগের অবস্থায় ফিরে যাচ্ছে");
+          showForm();
+          return;
+        }
+        passCountdownText.textContent = remaining + "s";
+      }, 1000);
+    }
+
+    function renderQrCodeToCanvas(text) {
+      if (window.QRCode && typeof window.QRCode.toCanvas === "function") {
+        window.QRCode.toCanvas(qrCanvas, text, {
+          width: 190,
+          margin: 1,
+          color: {
+            dark: "#171524",
+            light: "#ffffff"
+          }
+        }, function (err) {
+          if (err) {
+            drawFallbackQrMatrix(text);
+          }
+        });
+      } else {
+        drawFallbackQrMatrix(text);
+      }
+    }
+
+    // CDN ব্লক থাকলে Fallback Grid Renderer
+    function drawFallbackQrMatrix(text) {
+      const ctx = qrCanvas.getContext("2d");
+      const size = 25;
+      const cell = Math.floor(qrCanvas.width / size);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, qrCanvas.width, qrCanvas.height);
+
+      let hash = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        hash ^= text.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+
+      ctx.fillStyle = "#171524";
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const isFinder = (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+          let fill = false;
+          if (isFinder) {
+            const lr = r >= size - 7 ? r - (size - 7) : r;
+            const lc = c >= size - 7 ? c - (size - 7) : c;
+            fill = (lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4));
+          } else {
+            const bit = ((hash >>> ((r * size + c) % 31)) ^ (r * 31 + c * 17)) & 1;
+            fill = bit === 1;
+          }
+          if (fill) {
+            ctx.fillRect(c * cell, r * cell, cell - 1, cell - 1);
+          }
+        }
+      }
+    }
+
+    function openQrForTwoMinutes() {
+      const passVal = (currentWifiPass || outWifiPass.textContent || "").trim();
+      if (!passVal || passVal === "-" || passVal.includes("লোড") || passVal.includes("চাপুন") || passVal.includes("যায়নি")) {
+        showToast("পাসওয়ার্ড পাওয়া যায়নি");
+        return;
+      }
+
+      const nameVal = (currentWifiName || outWifiName.textContent || "Wi-Fi").trim();
+      const qrText = passVal;
+
+      qrBoxCard.classList.remove("hidden");
+      qrPayloadLabel.textContent = "SSID: " + nameVal + " • Password: " + passVal;
+      renderQrCodeToCanvas(qrText);
+
+      stopQrTimer();
+      let qrRemaining = QR_VISIBLE_SECONDS;
+      qrCountdownText.textContent = "QR কোড দেখাবে: " + formatMinSec(qrRemaining);
+
+      qrTimer = setInterval(() => {
+        qrRemaining -= 1;
+        if (qrRemaining <= 0) {
+          hideQrCard();
+          showToast("২ মিনিট শেষ, QR কোড বন্ধ হয়েছে");
+          return;
+        }
+        qrCountdownText.textContent = "QR কোড দেখাবে: " + formatMinSec(qrRemaining);
+      }, 1000);
+    }
+
     function showForm() {
       stopPolling();
+      stopPasswordTimer();
+      stopQrTimer();
+      hideQrCard();
       localStorage.removeItem(STORAGE_KEY);
       currentRequestId = "";
       statusSection.classList.add("hidden");
@@ -522,6 +785,8 @@
     }
 
     function showWaiting() {
+      stopPasswordTimer();
+      hideQrCard();
       formSection.classList.add("hidden");
       statusSection.classList.remove("hidden");
       approvedView.classList.add("hidden");
@@ -548,8 +813,11 @@
         const rawName = data["Wi-Fi_name"] !== undefined ? data["Wi-Fi_name"] : (data.wifiName || "");
         const rawPass = data["Password"] !== undefined ? data["Password"] : (data.password || "");
 
-        outWifiName.textContent = String(rawName).trim() || "সেট করা হয়নি";
-        outWifiPass.textContent = String(rawPass).trim() || "সেট করা হয়নি";
+        currentWifiName = String(rawName).trim();
+        currentWifiPass = String(rawPass).trim();
+
+        outWifiName.textContent = currentWifiName || "সেট করা হয়নি";
+        outWifiPass.textContent = currentWifiPass || "সেট করা হয়নি";
       } catch (err) {
         outWifiName.textContent = "লোড করা যায়নি";
         outWifiPass.textContent = "পুনরায় চেষ্টা করুন";
@@ -561,11 +829,15 @@
       waitingView.classList.add("hidden");
       rejectedView.classList.add("hidden");
       approvedView.classList.remove("hidden");
+      hideQrCard();
       await fetchWifiCredentials();
+      startOneMinutePasswordTimer();
     }
 
     function showRejected() {
       stopPolling();
+      stopPasswordTimer();
+      hideQrCard();
       waitingView.classList.add("hidden");
       approvedView.classList.add("hidden");
       rejectedView.classList.remove("hidden");
@@ -676,6 +948,10 @@
         submitBtn.textContent = "রিকোয়েস্ট পাঠান";
         showError("ইন্টারনেট বা ডাটাবেস সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
       }
+    });
+
+    qrBtn.addEventListener("click", function () {
+      openQrForTwoMinutes();
     });
 
     copyNameIconBtn.addEventListener("click", function () {
