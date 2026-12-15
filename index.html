@@ -237,6 +237,20 @@
       margin-bottom: 12px;
     }
 
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #059669;
+      display: inline-block;
+      animation: pulseDot 1s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
     .cred-card {
       border-radius: 18px;
       padding: 15px 16px;
@@ -244,7 +258,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
 
@@ -265,11 +279,35 @@
       margin-bottom: 10px;
     }
 
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
     .pass-toolbar {
       display: flex;
       align-items: center;
-      justify-content: flex-end;
+      justify-content: space-between;
+      gap: 8px;
       margin-bottom: 6px;
+    }
+
+    .copy-both-btn {
+      background: #f3e8ff;
+      color: #5b21b6;
+      border: 1px solid #ddd6fe;
+      border-radius: 11px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.18s ease;
+    }
+
+    .copy-both-btn:active {
+      transform: scale(0.95);
     }
 
     .qr-trigger-btn {
@@ -286,7 +324,12 @@
       align-items: center;
       gap: 6px;
       box-shadow: 0 6px 16px rgba(124, 58, 237, 0.28);
-      transition: transform 0.14s ease;
+      transition: transform 0.14s ease, filter 0.18s ease;
+    }
+
+    .qr-trigger-btn.active {
+      filter: brightness(1.12);
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.24);
     }
 
     .qr-trigger-btn:active {
@@ -329,6 +372,18 @@
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
     }
 
+    .qr-download-btn {
+      margin-top: 10px;
+      background: #ffffff;
+      color: #4c1d95;
+      border: 1px solid #d8b4fe;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .cred-meta {
       min-width: 0;
       flex: 1;
@@ -359,8 +414,8 @@
     }
 
     .copy-icon-btn {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       flex-shrink: 0;
       border-radius: 13px;
       border: none;
@@ -483,6 +538,7 @@
         </div>
 
         <div id="passTimerBadge" class="pass-timer-pill">
+          <span class="live-dot"></span>
           <span>পাসওয়ার্ড দেখাবে:</span>
           <span id="passCountdownText">60s</span>
         </div>
@@ -501,14 +557,15 @@
         </div>
 
         <div class="pass-toolbar">
-          <button type="button" id="qrBtn" class="qr-trigger-btn" title="পাসওয়ার্ড দিয়ে QR কোড তৈরি করুন">
+          <button type="button" id="copyBothBtn" class="copy-both-btn">নাম ও পাসওয়ার্ড কপি</button>
+          <button type="button" id="qrBtn" class="qr-trigger-btn" title="QR কোড দেখান বা লুকান">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="3" width="7" height="7"></rect>
               <rect x="14" y="3" width="7" height="7"></rect>
               <rect x="14" y="14" width="7" height="7"></rect>
               <rect x="3" y="14" width="7" height="7"></rect>
             </svg>
-            <span>QR</span>
+            <span id="qrBtnLabel">QR</span>
           </button>
         </div>
 
@@ -531,6 +588,9 @@
           <div class="qr-canvas-wrap">
             <canvas id="qrCanvas" width="200" height="200"></canvas>
           </div>
+          <div>
+            <button type="button" id="downloadQrBtn" class="qr-download-btn">QR ইমেজ সেভ করুন</button>
+          </div>
         </div>
 
         <button type="button" id="retryCredsBtn" class="btn btn-ghost">তথ্য পুনরায় লোড করুন</button>
@@ -550,7 +610,6 @@
   <div id="toastPill" class="toast-pill">কপি হয়েছে</div>
 
   <script>
-    // প্রকৃত QR Code (ISO/IEC 18004 Byte Mode Version 1-4) জেনারেটর - অফলাইন ও সব স্ক্যানারে কার্যকর
     const RealQR = (function () {
       const EXP = new Uint8Array(256);
       const LOG = new Uint8Array(256);
@@ -620,7 +679,6 @@
         return out;
       }
 
-      // [version, dataCodewords, ecCodewords] (Low EC level)
       const SPECS = [
         [1, 19, 7],
         [2, 34, 10],
@@ -634,7 +692,7 @@
         const bytes = toUtf8Bytes(text);
         let chosen = null;
         for (let i = 0; i < SPECS.length; i++) {
-          const maxPayload = SPECS[i][1] - 2; // mode(4b) + len(8b) + terminator(4b) ~ 2 bytes
+          const maxPayload = SPECS[i][1] - 2;
           if (bytes.length <= maxPayload) {
             chosen = SPECS[i];
             break;
@@ -654,7 +712,6 @@
           }
         }
 
-        // Byte mode = 0100
         pushBits(0x4, 4);
         pushBits(bytes.length, 8);
         for (let i = 0; i < bytes.length; i++) {
@@ -705,7 +762,6 @@
         placeFinder(0, size - 7);
         placeFinder(size - 7, 0);
 
-        // Timing patterns
         for (let i = 8; i < size - 8; i++) {
           const val = i % 2 === 0 ? 1 : 0;
           if (!reserved[6][i]) {
@@ -718,7 +774,6 @@
           }
         }
 
-        // Alignment pattern for version >= 2
         if (version >= 2) {
           const alignPos = version === 2 ? 18 : version === 3 ? 22 : version === 4 ? 26 : version === 5 ? 30 : 34;
           for (let r = -2; r <= 2; r++) {
@@ -734,11 +789,9 @@
           }
         }
 
-        // Dark module
         grid[size - 8][8] = 1;
         reserved[size - 8][8] = true;
 
-        // Reserve format info cells
         for (let i = 0; i < 9; i++) {
           if (i < size) reserved[8][i] = true;
           if (i < size) reserved[i][8] = true;
@@ -748,7 +801,6 @@
           reserved[size - 1 - i][8] = true;
         }
 
-        // Data placement (mask 0: (r + c) % 2 === 0)
         let bitPtr = 0;
         let up = true;
         for (let col = size - 1; col >= 1; col -= 2) {
@@ -773,7 +825,6 @@
           up = !up;
         }
 
-        // Format info bits for EC Level L (01) and Mask 0 (000) -> 01000 -> BCH 0x77c0
         const formatBits = 0x77c0;
         const fCoordsA = [
           [0, 8], [1, 8], [2, 8], [3, 8], [4, 8], [5, 8], [7, 8], [8, 8],
@@ -829,6 +880,7 @@
     const CONTROLLER_URL = DB_BASE + "/Wi-Fi_controller";
     const STORAGE_KEY = "active_wifi_request_id";
 
+    const POLL_INTERVAL_MS = 1000;
     const PASSWORD_VISIBLE_SECONDS = 60;
     const QR_VISIBLE_SECONDS = 120;
 
@@ -851,10 +903,13 @@
 
     const copyNameIconBtn = document.getElementById("copyNameIconBtn");
     const copyPassIconBtn = document.getElementById("copyPassIconBtn");
+    const copyBothBtn = document.getElementById("copyBothBtn");
     const qrBtn = document.getElementById("qrBtn");
+    const qrBtnLabel = document.getElementById("qrBtnLabel");
     const qrBoxCard = document.getElementById("qrBoxCard");
     const qrCanvas = document.getElementById("qrCanvas");
     const qrCountdownText = document.getElementById("qrCountdownText");
+    const downloadQrBtn = document.getElementById("downloadQrBtn");
     const passCountdownText = document.getElementById("passCountdownText");
 
     const outWifiName = document.getElementById("outWifiName");
@@ -865,8 +920,10 @@
     let toastTimer = null;
     let passTimer = null;
     let qrTimer = null;
+    let isPollInFlight = false;
 
     let currentRequestId = localStorage.getItem(STORAGE_KEY) || "";
+    let currentStatusMode = "none"; // "none" | "waiting" | "approved" | "rejected"
     let currentWifiName = "";
     let currentWifiPass = "";
 
@@ -913,6 +970,8 @@
     function hideQrCard() {
       stopQrTimer();
       qrBoxCard.classList.add("hidden");
+      qrBtn.classList.remove("active");
+      qrBtnLabel.textContent = "QR";
     }
 
     function formatMinSec(totalSec) {
@@ -942,7 +1001,13 @@
       }, 1000);
     }
 
-    function openQrForTwoMinutes() {
+    function toggleQrCard() {
+      const isCurrentlyVisible = !qrBoxCard.classList.contains("hidden");
+      if (isCurrentlyVisible) {
+        hideQrCard();
+        return;
+      }
+
       const passVal = (currentWifiPass || outWifiPass.textContent || "").trim();
       if (!passVal || passVal === "-" || passVal.includes("লোড") || passVal.includes("চাপুন") || passVal.includes("যায়নি")) {
         showToast("পাসওয়ার্ড পাওয়া যায়নি");
@@ -950,6 +1015,8 @@
       }
 
       qrBoxCard.classList.remove("hidden");
+      qrBtn.classList.add("active");
+      qrBtnLabel.textContent = "Hide QR";
       RealQR.draw(qrCanvas, passVal);
 
       stopQrTimer();
@@ -967,6 +1034,22 @@
       }, 1000);
     }
 
+    function downloadQrImage() {
+      if (qrBoxCard.classList.contains("hidden")) {
+        showToast("আগে QR কোড ওপেন করুন");
+        return;
+      }
+      try {
+        const link = document.createElement("a");
+        link.download = "wifi-password-qr.png";
+        link.href = qrCanvas.toDataURL("image/png");
+        link.click();
+        showToast("QR ইমেজ সেভ করা হয়েছে");
+      } catch (e) {
+        showToast("ইমেজ সেভ করা যায়নি");
+      }
+    }
+
     function showForm() {
       stopPolling();
       stopPasswordTimer();
@@ -974,6 +1057,11 @@
       hideQrCard();
       localStorage.removeItem(STORAGE_KEY);
       currentRequestId = "";
+      currentStatusMode = "none";
+      currentWifiName = "";
+      currentWifiPass = "";
+      outWifiName.textContent = "-";
+      outWifiPass.textContent = "-";
       statusSection.classList.add("hidden");
       approvedView.classList.add("hidden");
       rejectedView.classList.add("hidden");
@@ -986,6 +1074,7 @@
     function showWaiting() {
       stopPasswordTimer();
       hideQrCard();
+      currentStatusMode = "waiting";
       formSection.classList.add("hidden");
       statusSection.classList.remove("hidden");
       approvedView.classList.add("hidden");
@@ -993,9 +1082,11 @@
       waitingView.classList.remove("hidden");
     }
 
-    async function fetchWifiCredentials() {
-      outWifiName.textContent = "লোড হচ্ছে...";
-      outWifiPass.textContent = "লোড হচ্ছে...";
+    async function fetchWifiCredentials(silentSync) {
+      if (!silentSync) {
+        outWifiName.textContent = "লোড হচ্ছে...";
+        outWifiPass.textContent = "লোড হচ্ছে...";
+      }
 
       try {
         const res = await fetch(`${CONTROLLER_URL}.json?t=${Date.now()}`, {
@@ -1012,40 +1103,63 @@
         const rawName = data["Wi-Fi_name"] !== undefined ? data["Wi-Fi_name"] : (data.wifiName || "");
         const rawPass = data["Password"] !== undefined ? data["Password"] : (data.password || "");
 
-        currentWifiName = String(rawName).trim();
-        currentWifiPass = String(rawPass).trim();
+        const nextName = String(rawName).trim();
+        const nextPass = String(rawPass).trim();
+
+        const changed = nextName !== currentWifiName || nextPass !== currentWifiPass;
+        currentWifiName = nextName;
+        currentWifiPass = nextPass;
 
         outWifiName.textContent = currentWifiName || "সেট করা হয়নি";
         outWifiPass.textContent = currentWifiPass || "সেট করা হয়নি";
+
+        if (changed && !qrBoxCard.classList.contains("hidden") && currentWifiPass) {
+          RealQR.draw(qrCanvas, currentWifiPass);
+        }
       } catch (err) {
-        outWifiName.textContent = "লোড করা যায়নি";
-        outWifiPass.textContent = "পুনরায় চেষ্টা করুন";
+        if (!silentSync) {
+          outWifiName.textContent = "লোড করা যায়নি";
+          outWifiPass.textContent = "পুনরায় চেষ্টা করুন";
+        }
       }
     }
 
-    async function showApprovedCredentials() {
-      stopPolling();
+    async function enterApprovedMode() {
+      const firstTime = currentStatusMode !== "approved";
+      currentStatusMode = "approved";
       waitingView.classList.add("hidden");
       rejectedView.classList.add("hidden");
       approvedView.classList.remove("hidden");
-      hideQrCard();
-      await fetchWifiCredentials();
-      startOneMinutePasswordTimer();
+
+      if (firstTime) {
+        hideQrCard();
+        await fetchWifiCredentials(false);
+        startOneMinutePasswordTimer();
+      } else {
+        await fetchWifiCredentials(true);
+      }
     }
 
-    function showRejected() {
-      stopPolling();
+    function enterRejectedMode() {
+      if (currentStatusMode === "rejected") return;
+      currentStatusMode = "rejected";
+      currentWifiName = "";
+      currentWifiPass = "";
+      outWifiName.textContent = "-";
+      outWifiPass.textContent = "-";
       stopPasswordTimer();
       hideQrCard();
       waitingView.classList.add("hidden");
       approvedView.classList.add("hidden");
       rejectedView.classList.remove("hidden");
+      showToast("রিকোয়েস্ট রিজেক্ট করা হয়েছে");
     }
 
     async function checkRequestStatus() {
-      if (!currentRequestId) {
+      if (!currentRequestId || isPollInFlight) {
         return;
       }
+      isPollInFlight = true;
       try {
         const res = await fetch(`${REQUESTS_URL}/${encodeURIComponent(currentRequestId)}.json?t=${Date.now()}`, {
           cache: "no-store"
@@ -1055,23 +1169,33 @@
         }
         const reqData = await res.json();
         if (!reqData) {
+          if (currentStatusMode === "approved") {
+            showToast("রিকোয়েস্ট সরিয়ে নেওয়া হয়েছে");
+            showForm();
+          }
           return;
         }
 
         const st = String(reqData.status || "pending").toLowerCase().trim();
         if (st === "approved") {
-          await showApprovedCredentials();
+          await enterApprovedMode();
         } else if (st === "rejected") {
-          showRejected();
+          enterRejectedMode();
+        } else {
+          if (currentStatusMode !== "waiting") {
+            showWaiting();
+          }
         }
       } catch (err) {
+      } finally {
+        isPollInFlight = false;
       }
     }
 
     function startPolling() {
       stopPolling();
       checkRequestStatus();
-      pollTimer = setInterval(checkRequestStatus, 2000);
+      pollTimer = setInterval(checkRequestStatus, POLL_INTERVAL_MS);
     }
 
     async function copyValueFromCard(text, btnEl, label) {
@@ -1092,11 +1216,13 @@
           document.execCommand("copy");
           document.body.removeChild(ta);
         }
-        btnEl.classList.add("copied");
+        if (btnEl) {
+          btnEl.classList.add("copied");
+          setTimeout(() => {
+            btnEl.classList.remove("copied");
+          }, 1200);
+        }
         showToast(label + " কপি হয়েছে");
-        setTimeout(() => {
-          btnEl.classList.remove("copied");
-        }, 1200);
       } catch (e) {
         showToast("কপি করা যায়নি");
       }
@@ -1150,7 +1276,11 @@
     });
 
     qrBtn.addEventListener("click", function () {
-      openQrForTwoMinutes();
+      toggleQrCard();
+    });
+
+    downloadQrBtn.addEventListener("click", function () {
+      downloadQrImage();
     });
 
     copyNameIconBtn.addEventListener("click", function () {
@@ -1161,17 +1291,28 @@
       copyValueFromCard(outWifiPass.textContent, copyPassIconBtn, "পাসওয়ার্ড");
     });
 
+    copyBothBtn.addEventListener("click", function () {
+      const combined = "Wi-Fi Name: " + (currentWifiName || outWifiName.textContent) + "\nPassword: " + (currentWifiPass || outWifiPass.textContent);
+      copyValueFromCard(combined, null, "Wi-Fi নাম ও পাসওয়ার্ড");
+    });
+
     checkNowBtn.addEventListener("click", function () {
       checkRequestStatus();
     });
 
     retryCredsBtn.addEventListener("click", function () {
-      fetchWifiCredentials();
+      fetchWifiCredentials(false);
     });
 
     resetBtn.addEventListener("click", showForm);
     newReqAfterApproveBtn.addEventListener("click", showForm);
     newReqAfterRejectBtn.addEventListener("click", showForm);
+
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && currentRequestId) {
+        checkRequestStatus();
+      }
+    });
 
     if (currentRequestId) {
       showWaiting();
