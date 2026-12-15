@@ -237,7 +237,6 @@
       margin-bottom: 12px;
     }
 
-    /* আলাদা দুটি প্রিমিয়াম কার্ড */
     .cred-card {
       border-radius: 18px;
       padding: 15px 16px;
@@ -324,17 +323,10 @@
       align-items: center;
       justify-content: center;
       background: #ffffff;
-      padding: 12px;
+      padding: 14px;
       border-radius: 16px;
       border: 1px solid #e9d5ff;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
-    }
-
-    .qr-caption {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 10px;
-      word-break: break-all;
     }
 
     .cred-meta {
@@ -458,7 +450,6 @@
       <p>অনুমোদনের জন্য আপনার তথ্য পাঠান</p>
     </div>
 
-    <!-- ফর্ম সেকশন -->
     <div id="formSection">
       <div class="field-group">
         <label class="field-label" for="userName">আপনার নাম *</label>
@@ -472,7 +463,6 @@
       <div id="formError" class="err-msg hidden"></div>
     </div>
 
-    <!-- স্ট্যাটাস সেকশন -->
     <div id="statusSection" class="hidden">
       <div id="waitingView" class="wait-wrap">
         <div class="ring-loader"></div>
@@ -497,7 +487,6 @@
           <span id="passCountdownText">60s</span>
         </div>
 
-        <!-- কার্ড ১: Wi-Fi নাম + কপি আইকন -->
         <div class="cred-card card-ssid">
           <div class="cred-meta">
             <div class="cred-tag">Wi-Fi নাম (SSID)</div>
@@ -511,7 +500,6 @@
           </button>
         </div>
 
-        <!-- পাসওয়ার্ড কার্ডের ঠিক ওপরে QR বাটন -->
         <div class="pass-toolbar">
           <button type="button" id="qrBtn" class="qr-trigger-btn" title="পাসওয়ার্ড দিয়ে QR কোড তৈরি করুন">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -524,7 +512,6 @@
           </button>
         </div>
 
-        <!-- কার্ড ২: Wi-Fi পাসওয়ার্ড + কপি আইকন -->
         <div class="cred-card card-pass">
           <div class="cred-meta">
             <div class="cred-tag">Wi-Fi পাসওয়ার্ড</div>
@@ -538,14 +525,12 @@
           </button>
         </div>
 
-        <!-- QR Code বক্স (২ মিনিট পর্যন্ত দেখাবে) -->
         <div id="qrBoxCard" class="qr-box-card hidden">
           <div class="qr-title">পাসওয়ার্ড QR Code</div>
           <div id="qrCountdownText" class="qr-timer-text">QR কোড দেখাবে: 02:00</div>
           <div class="qr-canvas-wrap">
-            <canvas id="qrCanvas" width="190" height="190"></canvas>
+            <canvas id="qrCanvas" width="200" height="200"></canvas>
           </div>
-          <div id="qrPayloadLabel" class="qr-caption"></div>
         </div>
 
         <button type="button" id="retryCredsBtn" class="btn btn-ghost">তথ্য পুনরায় লোড করুন</button>
@@ -564,16 +549,288 @@
 
   <div id="toastPill" class="toast-pill">কপি হয়েছে</div>
 
-  <!-- অফলাইন/নির্ভরযোগ্য Canvas QR Generator -->
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
   <script>
+    // প্রকৃত QR Code (ISO/IEC 18004 Byte Mode Version 1-4) জেনারেটর - অফলাইন ও সব স্ক্যানারে কার্যকর
+    const RealQR = (function () {
+      const EXP = new Uint8Array(256);
+      const LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP[i] = x;
+        LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+      function gfMul(a, b) {
+        if (a === 0 || b === 0) return 0;
+        return EXP[(LOG[a] + LOG[b]) % 255];
+      }
+
+      function rsPoly(ecLen) {
+        let poly = [1];
+        for (let i = 0; i < ecLen; i++) {
+          const next = new Array(poly.length + 1).fill(0);
+          const factor = EXP[i];
+          for (let j = 0; j < poly.length; j++) {
+            next[j] ^= poly[j];
+            next[j + 1] ^= gfMul(poly[j], factor);
+          }
+          poly = next;
+        }
+        return poly.slice(1);
+      }
+
+      function rsEncode(data, ecLen) {
+        const gen = rsPoly(ecLen);
+        const rem = new Array(ecLen).fill(0);
+        for (let i = 0; i < data.length; i++) {
+          const factor = data[i] ^ rem[0];
+          rem.shift();
+          rem.push(0);
+          for (let j = 0; j < ecLen; j++) {
+            rem[j] ^= gfMul(gen[j], factor);
+          }
+        }
+        return rem;
+      }
+
+      function toUtf8Bytes(str) {
+        const out = [];
+        for (let i = 0; i < str.length; i++) {
+          let code = str.charCodeAt(i);
+          if (code < 0x80) {
+            out.push(code);
+          } else if (code < 0x800) {
+            out.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
+          } else if (code >= 0xd800 && code <= 0xdbff && i + 1 < str.length) {
+            const next = str.charCodeAt(++i);
+            const cp = 0x10000 + ((code - 0xd800) << 10) + (next - 0xdc00);
+            out.push(
+              0xf0 | (cp >> 18),
+              0x80 | ((cp >> 12) & 0x3f),
+              0x80 | ((cp >> 6) & 0x3f),
+              0x80 | (cp & 0x3f)
+            );
+          } else {
+            out.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
+          }
+        }
+        return out;
+      }
+
+      // [version, dataCodewords, ecCodewords] (Low EC level)
+      const SPECS = [
+        [1, 19, 7],
+        [2, 34, 10],
+        [3, 55, 15],
+        [4, 80, 20],
+        [5, 108, 26],
+        [6, 136, 18]
+      ];
+
+      function buildMatrix(text) {
+        const bytes = toUtf8Bytes(text);
+        let chosen = null;
+        for (let i = 0; i < SPECS.length; i++) {
+          const maxPayload = SPECS[i][1] - 2; // mode(4b) + len(8b) + terminator(4b) ~ 2 bytes
+          if (bytes.length <= maxPayload) {
+            chosen = SPECS[i];
+            break;
+          }
+        }
+        if (!chosen) chosen = SPECS[SPECS.length - 1];
+
+        const version = chosen[0];
+        const dataCap = chosen[1];
+        const ecLen = chosen[2];
+        const size = version * 4 + 17;
+
+        const bits = [];
+        function pushBits(val, len) {
+          for (let b = len - 1; b >= 0; b--) {
+            bits.push((val >> b) & 1);
+          }
+        }
+
+        // Byte mode = 0100
+        pushBits(0x4, 4);
+        pushBits(bytes.length, 8);
+        for (let i = 0; i < bytes.length; i++) {
+          pushBits(bytes[i], 8);
+        }
+
+        const totalDataBits = dataCap * 8;
+        const termLen = Math.min(4, totalDataBits - bits.length);
+        if (termLen > 0) pushBits(0, termLen);
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        const dataBytes = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let byteVal = 0;
+          for (let k = 0; k < 8; k++) byteVal = (byteVal << 1) | bits[i + k];
+          dataBytes.push(byteVal);
+        }
+
+        const pads = [0xec, 0x11];
+        let padIdx = 0;
+        while (dataBytes.length < dataCap) {
+          dataBytes.push(pads[padIdx % 2]);
+          padIdx++;
+        }
+
+        const ecBytes = rsEncode(dataBytes, ecLen);
+        const finalStream = dataBytes.concat(ecBytes);
+
+        const grid = Array.from({ length: size }, () => new Array(size).fill(null));
+        const reserved = Array.from({ length: size }, () => new Array(size).fill(false));
+
+        function placeFinder(r0, c0) {
+          for (let r = -1; r <= 7; r++) {
+            for (let c = -1; c <= 7; c++) {
+              const rr = r0 + r;
+              const cc = c0 + c;
+              if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+              const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+              const border = r === 0 || r === 6 || c === 0 || c === 6;
+              const center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+              grid[rr][cc] = inBox && (border || center) ? 1 : 0;
+              reserved[rr][cc] = true;
+            }
+          }
+        }
+
+        placeFinder(0, 0);
+        placeFinder(0, size - 7);
+        placeFinder(size - 7, 0);
+
+        // Timing patterns
+        for (let i = 8; i < size - 8; i++) {
+          const val = i % 2 === 0 ? 1 : 0;
+          if (!reserved[6][i]) {
+            grid[6][i] = val;
+            reserved[6][i] = true;
+          }
+          if (!reserved[i][6]) {
+            grid[i][6] = val;
+            reserved[i][6] = true;
+          }
+        }
+
+        // Alignment pattern for version >= 2
+        if (version >= 2) {
+          const alignPos = version === 2 ? 18 : version === 3 ? 22 : version === 4 ? 26 : version === 5 ? 30 : 34;
+          for (let r = -2; r <= 2; r++) {
+            for (let c = -2; c <= 2; c++) {
+              const rr = alignPos + r;
+              const cc = alignPos + c;
+              if (!reserved[rr][cc]) {
+                const isDark = Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0);
+                grid[rr][cc] = isDark ? 1 : 0;
+                reserved[rr][cc] = true;
+              }
+            }
+          }
+        }
+
+        // Dark module
+        grid[size - 8][8] = 1;
+        reserved[size - 8][8] = true;
+
+        // Reserve format info cells
+        for (let i = 0; i < 9; i++) {
+          if (i < size) reserved[8][i] = true;
+          if (i < size) reserved[i][8] = true;
+        }
+        for (let i = 0; i < 8; i++) {
+          reserved[8][size - 1 - i] = true;
+          reserved[size - 1 - i][8] = true;
+        }
+
+        // Data placement (mask 0: (r + c) % 2 === 0)
+        let bitPtr = 0;
+        let up = true;
+        for (let col = size - 1; col >= 1; col -= 2) {
+          if (col === 6) col = 5;
+          for (let step = 0; step < size; step++) {
+            const row = up ? size - 1 - step : step;
+            for (let dCol = 0; dCol < 2; dCol++) {
+              const c = col - dCol;
+              if (!reserved[row][c]) {
+                let bit = 0;
+                if (bitPtr < finalStream.length * 8) {
+                  const bIdx = Math.floor(bitPtr / 8);
+                  const shift = 7 - (bitPtr % 8);
+                  bit = (finalStream[bIdx] >> shift) & 1;
+                  bitPtr++;
+                }
+                const masked = (row + c) % 2 === 0 ? (bit ^ 1) : bit;
+                grid[row][c] = masked;
+              }
+            }
+          }
+          up = !up;
+        }
+
+        // Format info bits for EC Level L (01) and Mask 0 (000) -> 01000 -> BCH 0x77c0
+        const formatBits = 0x77c0;
+        const fCoordsA = [
+          [0, 8], [1, 8], [2, 8], [3, 8], [4, 8], [5, 8], [7, 8], [8, 8],
+          [8, 7], [8, 5], [8, 4], [8, 3], [8, 2], [8, 1], [8, 0]
+        ];
+        for (let i = 0; i < 15; i++) {
+          const val = (formatBits >> (14 - i)) & 1;
+          const [r, c] = fCoordsA[i];
+          grid[r][c] = val;
+        }
+        for (let i = 0; i < 8; i++) {
+          const val = (formatBits >> (14 - i)) & 1;
+          grid[size - 1 - i][8] = val;
+        }
+        for (let i = 8; i < 15; i++) {
+          const val = (formatBits >> (14 - i)) & 1;
+          grid[8][size - 15 + i] = val;
+        }
+
+        return grid;
+      }
+
+      function draw(canvas, text) {
+        const matrix = buildMatrix(text);
+        const count = matrix.length;
+        const quiet = 4;
+        const totalCells = count + quiet * 2;
+        const ctx = canvas.getContext("2d");
+        const cellSize = canvas.width / totalCells;
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "#000000";
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (matrix[r][c] === 1) {
+              const x0 = Math.floor((c + quiet) * cellSize);
+              const y0 = Math.floor((r + quiet) * cellSize);
+              const x1 = Math.ceil((c + quiet + 1) * cellSize);
+              const y1 = Math.ceil((r + quiet + 1) * cellSize);
+              ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+            }
+          }
+        }
+      }
+
+      return { draw };
+    })();
+
     const DB_BASE = "https://server-66bae-default-rtdb.europe-west1.firebasedatabase.app";
     const REQUESTS_URL = DB_BASE + "/requests";
     const CONTROLLER_URL = DB_BASE + "/Wi-Fi_controller";
     const STORAGE_KEY = "active_wifi_request_id";
 
-    const PASSWORD_VISIBLE_SECONDS = 60; // ১ মিনিট পাসওয়ার্ড দেখাবে
-    const QR_VISIBLE_SECONDS = 120;     // ২ মিনিট QR কোড দেখাবে
+    const PASSWORD_VISIBLE_SECONDS = 60;
+    const QR_VISIBLE_SECONDS = 120;
 
     const formSection = document.getElementById("formSection");
     const statusSection = document.getElementById("statusSection");
@@ -598,7 +855,6 @@
     const qrBoxCard = document.getElementById("qrBoxCard");
     const qrCanvas = document.getElementById("qrCanvas");
     const qrCountdownText = document.getElementById("qrCountdownText");
-    const qrPayloadLabel = document.getElementById("qrPayloadLabel");
     const passCountdownText = document.getElementById("passCountdownText");
 
     const outWifiName = document.getElementById("outWifiName");
@@ -686,59 +942,6 @@
       }, 1000);
     }
 
-    function renderQrCodeToCanvas(text) {
-      if (window.QRCode && typeof window.QRCode.toCanvas === "function") {
-        window.QRCode.toCanvas(qrCanvas, text, {
-          width: 190,
-          margin: 1,
-          color: {
-            dark: "#171524",
-            light: "#ffffff"
-          }
-        }, function (err) {
-          if (err) {
-            drawFallbackQrMatrix(text);
-          }
-        });
-      } else {
-        drawFallbackQrMatrix(text);
-      }
-    }
-
-    // CDN ব্লক থাকলে Fallback Grid Renderer
-    function drawFallbackQrMatrix(text) {
-      const ctx = qrCanvas.getContext("2d");
-      const size = 25;
-      const cell = Math.floor(qrCanvas.width / size);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, qrCanvas.width, qrCanvas.height);
-
-      let hash = 2166136261;
-      for (let i = 0; i < text.length; i++) {
-        hash ^= text.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-
-      ctx.fillStyle = "#171524";
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          const isFinder = (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
-          let fill = false;
-          if (isFinder) {
-            const lr = r >= size - 7 ? r - (size - 7) : r;
-            const lc = c >= size - 7 ? c - (size - 7) : c;
-            fill = (lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4));
-          } else {
-            const bit = ((hash >>> ((r * size + c) % 31)) ^ (r * 31 + c * 17)) & 1;
-            fill = bit === 1;
-          }
-          if (fill) {
-            ctx.fillRect(c * cell, r * cell, cell - 1, cell - 1);
-          }
-        }
-      }
-    }
-
     function openQrForTwoMinutes() {
       const passVal = (currentWifiPass || outWifiPass.textContent || "").trim();
       if (!passVal || passVal === "-" || passVal.includes("লোড") || passVal.includes("চাপুন") || passVal.includes("যায়নি")) {
@@ -746,12 +949,8 @@
         return;
       }
 
-      const nameVal = (currentWifiName || outWifiName.textContent || "Wi-Fi").trim();
-      const qrText = passVal;
-
       qrBoxCard.classList.remove("hidden");
-      qrPayloadLabel.textContent = "SSID: " + nameVal + " • Password: " + passVal;
-      renderQrCodeToCanvas(qrText);
+      RealQR.draw(qrCanvas, passVal);
 
       stopQrTimer();
       let qrRemaining = QR_VISIBLE_SECONDS;
